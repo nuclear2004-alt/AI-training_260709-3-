@@ -1,0 +1,189 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <base target="_top">
+  <style>
+    body {
+      font-family: 'Segoe UI', sans-serif;
+      background: #f4f8fc;
+      margin: 0;
+      padding: 40px;
+    }
+
+    .container {
+      max-width: 750px;
+      margin: auto;
+      background: #ffffff;
+      padding: 40px;
+      border-radius: 10px;
+      box-shadow: 0 4px 15px rgba(0,0,0,0.08);
+    }
+
+    h1 {
+      color: #0d47a1;
+      text-align: center;
+    }
+
+    h2 {
+      color: #1565c0;
+      margin-top: 30px;
+    }
+
+    label {
+      font-weight: 600;
+    }
+
+    input[type="text"], input[type="date"] {
+      width: 100%;
+      padding: 8px;
+      margin-top: 5px;
+      margin-bottom: 15px;
+      border: 1px solid #cfd8dc;
+      border-radius: 4px;
+    }
+
+    button {
+      background-color: #1565c0;
+      color: white;
+      padding: 10px 20px;
+      border: none;
+      border-radius: 4px;
+      cursor: pointer;
+      font-weight: bold;
+    }
+
+    button:hover {
+      background-color: #0d47a1;
+    }
+
+    .result {
+      margin-top: 20px;
+      font-size: 18px;
+      font-weight: bold;
+    }
+
+    .pass {
+      color: green;
+    }
+
+    .fail {
+      color: red;
+    }
+
+    .footer {
+      margin-top: 30px;
+      text-align: center;
+      color: #1565c0;
+      font-weight: bold;
+    }
+
+    .answer-box {
+      background: #e3f2fd;
+      padding: 15px;
+      border-radius: 6px;
+      margin-top: 15px;
+    }
+  </style>
+</head>
+
+<body>
+<div class="container">
+
+<h1>교육에 적극적인 참여 감사합니다.</h1>
+
+<label>참여자 이름</label>
+<input type="text" id="name">
+
+<label>참여일</label>
+<input type="date" id="date">
+
+<h2>ISO 13485:2016 퀴즈</h2>
+
+<p><b>1. ISO 13485:2016의 목적은 무엇인가?</b></p>
+<input type="radio" name="q1" value="a"> 환경경영시스템 구축<br>
+<input type="radio" name="q1" value="b"> 의료기기 품질경영시스템 요구사항 규정<br>
+<input type="radio" name="q1" value="c"> 정보보안 관리<br>
+
+<p><b>2. ISO 13485에서 위험관리는 어떤 표준과 연계되는가?</b></p>
+<input type="radio" name="q2" value="a"> ISO 9001<br>
+<input type="radio" name="q2" value="b"> ISO 14971<br>
+<input type="radio" name="q2" value="c"> ISO 14001<br>
+
+<p><b>3. 설계 및 개발 검증(Verification)의 목적은?</b></p>
+<input type="radio" name="q3" value="a"> 입력 요구사항 충족 여부 확인<br>
+<input type="radio" name="q3" value="b"> 시장 출시 승인<br>
+<input type="radio" name="q3" value="c"> 교육 실시<br>
+
+<p><b>4. 다음 중 문서화 요구사항에 포함되지 않는 것은?</b></p>
+<input type="radio" name="q4" value="a"> 품질매뉴얼<br>
+<input type="radio" name="q4" value="b"> 문서화된 절차<br>
+<input type="radio" name="q4" value="c"> 마케팅 전략<br>
+
+<p><b>5. (주관식) ISO 13485에서 요구하는 ‘시정조치(Corrective Action)’의 목적은 무엇인가?</b></p>
+<input type="text" id="q5">
+
+<br><br>
+<button onclick="submitQuiz()">제출</button>
+
+<div class="result" id="result"></div>
+<div id="answers"></div>
+
+<div class="footer">
+다음 교육에 또 만나요~
+</div>
+
+</div>
+
+<script>
+let retryCount = 0;
+
+function submitQuiz() {
+
+  let score = 0;
+
+  if (document.querySelector('input[name="q1"]:checked')?.value === "b") score++;
+  if (document.querySelector('input[name="q2"]:checked')?.value === "b") score++;
+  if (document.querySelector('input[name="q3"]:checked')?.value === "a") score++;
+  if (document.querySelector('input[name="q4"]:checked')?.value === "c") score++;
+
+  let q5 = document.getElementById("q5").value.toLowerCase();
+  if (q5.includes("재발") || q5.includes("원인 제거")) score++;
+
+  retryCount++;
+
+  let status = score >= 3 ? "Pass" : "Fail";
+  let resultDiv = document.getElementById("result");
+  let answerDiv = document.getElementById("answers");
+
+  resultDiv.innerHTML = "점수: " + score + " / 5 → " + status;
+  resultDiv.className = "result " + (status === "Pass" ? "pass" : "fail");
+
+  if (status === "Pass") {
+    answerDiv.innerHTML = `
+      <div class="answer-box">
+      정답 공개:<br>
+      1번: b<br>
+      2번: b<br>
+      3번: a<br>
+      4번: c<br>
+      5번: 부적합 원인 제거 및 재발 방지
+      </div>
+    `;
+  } else {
+    answerDiv.innerHTML = "3문제 이상 맞아야 합격입니다. 다시 도전하세요.";
+  }
+
+  const data = {
+    name: document.getElementById("name").value,
+    date: document.getElementById("date").value,
+    score: score,
+    status: status,
+    retry: retryCount
+  };
+
+  google.script.run.saveResult(data);
+}
+</script>
+
+</body>
+</html>
